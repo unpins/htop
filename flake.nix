@@ -47,22 +47,13 @@
                 rm -f $out/sbin/sensors-detect $out/sbin/sensors-conf-convert
               '';
             });
-          }).overrideAttrs (old: {
-            # nixpkgs' postPatch rewrites linux/LibNl.c's `dlopen("libnl-3.so")`
-            # (delay-acct, loaded at runtime) to the absolute `${libnl}/lib/...`
-            # store path — a runtime-closure leak. In a static-musl binary dlopen
-            # can't load anyway, so the path is pure dead-weight leak; restore the
-            # upstream bare sonames (libnl-3.so / .so.200, libnl-genl-3.so / .200)
-            # so nothing references the store. The feature stays enabled (it just
-            # no-ops here, as it already did), and works if ever linked dynamic.
-            # An inline edit and not a .patch: the text it matches is a store
-            # path that changes with every libnl bump, and before nixpkgs'
-            # postPatch the file still has the bare sonames, so a patch has
-            # nothing to change. --replace-fail fails loudly if either moves.
-            postPatch = (old.postPatch or "") + ''
-              substituteInPlace linux/LibNl.c \
-                --replace-fail '${p.lib.getLib p.libnl}/lib/libnl-3.so' 'libnl-3.so' \
-                --replace-fail '${p.lib.getLib p.libnl}/lib/libnl-genl-3.so' 'libnl-genl-3.so'
+          }).overrideAttrs (_: {
+            # nixpkgs' postPatch also rewrites linux/LibNl.c's dlopen sonames
+            # (delay accounting) to store paths, a runtime-closure leak that a
+            # static binary can't use anyway; keep only its configure.ac edit.
+            postPatch = ''
+              substituteInPlace configure.ac \
+                --replace-fail /usr/include/libnl3 ${p.lib.getDev p.libnl}/include/libnl3
             '';
           })
         else
