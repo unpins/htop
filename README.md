@@ -47,7 +47,7 @@ The [Releases](https://github.com/unpins/htop/releases) page has standalone bina
 
 ## Build notes
 
-- **Windows is not supported.** htop has per-OS process backends (Linux `/proc`, macOS Mach, several BSDs) but no Windows backend upstream. Cosmopolitan would only paper over that, not provide one — so we ship Linux + macOS only.
+- **Windows is not supported.** htop has per-OS process backends (Linux `/proc`, macOS Mach, several BSDs) but no Windows backend upstream, so we ship Linux + macOS only.
 - **Embedded terminfo fallback.** A curated set of terminfo entries (`xterm-256color`, `screen-256color`, `tmux-256color`, `linux`, `vt100`, …) is baked into the linked `libtinfo.a`, so htop renders correctly on hosts with no `/usr/share/terminfo` (scratch containers, minimal Alpine, busybox-init systems). When the host has terminfo, the system entry still wins.
 - **CPU temperature** (Linux): the CPU meters can show it (F2 Setup → Display options → *Also show CPU temperature*). libsensors is built in, and reads `/etc/sensors3.conf` when the host has one. nixpkgs leaves sensors out of static builds; we turn them on.
 - **Tests.** htop ships no test suite (`make check` is automake's empty no-op — the only `check`-adjacent target is a `cppcheck` lint, not a runtime harness), so `doCheck` has nothing to run. `htop -V` is the smoke floor.
